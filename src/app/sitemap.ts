@@ -5,6 +5,16 @@ import { getSiteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+/** Next.js writes sitemap values as-is; escape XML entities for valid XML. */
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
   const now = new Date();
@@ -64,7 +74,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const images = [
       ...(product.images?.length ? product.images : []),
       product.image,
-    ].filter(Boolean);
+    ]
+      .filter(Boolean)
+      .map(escapeXml);
 
     return {
       url: `${base}/produkty/${getProductSlug(product)}`,
